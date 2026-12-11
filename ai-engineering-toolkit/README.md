@@ -1,28 +1,27 @@
 # AI Engineering Toolkit
 
-Private, version-controlled personal Copilot customizations for VS Code.
+Agent Plugins 1.0 package for VS Code Copilot. Project- and language-independent; GitLab-specific delivery.
 
-## Layout
-- `agents/`: reusable custom agents (`*.agent.md`)
-- `skills/`: reusable agent skills (`SKILL.md`)
-- `scripts/install.ps1`: non-overwriting global installation
-- `scripts/validate.ps1`: inspect installed entries and Git changes
+## Install
+Clone or download the distribution repository and select the ai-engineering-toolkit directory (the directory containing plugin.json). In VS Code select the Copilot harness, enable chat.plugins.enabled if permitted, and run Chat: Install Plugin from Source. Select that local directory. Alternatively, for development register the absolute directory in user settings:
 
-## Setup (Windows, VS Code stable)
-1. Clone this repository or download the branch archive.
-2. Preview: `powershell -File .\scripts\install.ps1 -WhatIf`
-3. Install: `powershell -File .\scripts\install.ps1`
-4. If symbolic links are blocked, use `-CopyInsteadOfLink` (copies do **not** auto-sync edits).
-5. Reload VS Code, check Chat agent selector and available skills.
-6. Diagnose: `powershell -File .\scripts\validate.ps1`
+```json
+{"chat.pluginLocations":{"C:/Development/download/ai-engineering-toolkit":true}}
+```
 
-Defaults target `%APPDATA%\Code\User\prompts` for user agents and `%APPDATA%\Code\User\skills` for skills. VS Code Insiders, portable installations, profiles, or newer versions may use different locations; override `-UserProfilePath` and confirm discovery in your installation.
+Use one installation method only. Remove or disable any duplicate legacy customizations manually after backing them up. No PowerShell installer or symbolic links are required. For GitLab distribution, publish this package directory as the root of a dedicated private Git repository and install from its Git URL. Enterprise policy and authentication may restrict installation.
 
-The installer **never overwrites** existing files. Back up existing customizations before consolidating. Symlinks may require Windows Developer Mode or elevation. Avoid committing secrets and organization-sensitive content.
+## Workflow
+Select Repository Orchestrator. It delegates to Architect (optional), Tester, Developer, Specification Reviewer and Quality Reviewer. Skills are in skills/; Copilot-specific agents are in com.github.copilot/agents/. GitLab delivery uses gitlab-workflow with an authenticated glab CLI or configured integration. No bundled MCP server or credentials are required.
 
-## Engineering orchestration
-Select Repository Orchestrator in Copilot Chat. It delegates to Architect (optional), Tester, Developer, Specification Reviewer and Quality Reviewer. Specialists are hidden from the user selector but available for model invocation. The testing, implementation and review skills are reusable across languages and projects. GitLab delivery uses the gitlab-workflow skill, an authenticated glab CLI or configured integration, and actual pipeline evidence. No GitHub project APIs are required. GitHub is only a distribution location for this toolkit.
+## Acceptance smoke test
+1. Open Chat: Open Customizations, Plugins; verify ai-engineering-toolkit is enabled.
+2. Verify six agents and six skills are discovered, including hidden specialists where the UI exposes them.
+3. Start a fresh Copilot session in a disposable repository. Ask Repository Orchestrator to implement a small change with tests and no remote writes.
+4. Inspect actual delegation calls, skill reads, test/build evidence and independent review results. Fail if any required stage is simulated or missing.
+5. Separately test GitLab read access and an authorized merge request in a sandbox project.
+6. Disable the plugin and verify its components are no longer available; avoid duplicate local definitions.
 
-Example: Implement the requested change in the selected repository, using the specialist workflow. Read the GitLab issue if supplied, and prepare a merge request only if authorized.
+Markdown instructions are not deterministic enforcement. Checkpoints support manual resumption. Runtime verification remains required. Bump plugin.json version for releases. Never commit credentials or corporate data.
 
-Validate native subagent invocation and skill discovery in your VS Code version before production use. Markdown instructions are not deterministic enforcement. Checkpoints support manual resumption, not automatic session restart. Existing installed copies may require manual replacement; symbolic links reflect source updates.
+Reference: https://code.visualstudio.com/docs/agents/reference/agent-plugin-reference
